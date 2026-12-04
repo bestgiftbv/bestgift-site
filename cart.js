@@ -17,7 +17,17 @@
     "martisor": { n: "Mărțișor", p: 6, f: [{ k: "text", l: "Text mărțișor", t: "t" }] },
     "pachet-semn-magnet": { s: "magnet", n: "Pachet Semn de carte + magnet", p: 15, f: [{ k: "semn", l: "Text semn de carte", t: "t" }, { k: "mag", l: "Imagine magnet", t: "i", req: 1 }] },
     "pachet-glob-pix": { n: "Pachet Glob + pix", p: 12, f: [{ k: "glob", l: "Text glob", t: "t" }, { k: "pix", l: "Text pix", t: "t" }] },
-    "pachet-pix-breloc": { n: "Pachet Pix + breloc", p: 12, f: [{ k: "pix", l: "Text pix", t: "t" }, { k: "f1", l: "Breloc fața 1", t: "t" }, { k: "f2", l: "Breloc fața 2", t: "t" }] }
+    "pachet-pix-breloc": { n: "Pachet Pix + breloc", p: 12, f: [{ k: "pix", l: "Text pix", t: "t" }, { k: "f1", l: "Breloc fața 1", t: "t" }, { k: "f2", l: "Breloc fața 2", t: "t" }] },
+    "ornament-isabela": { n: "Glob cu figurine", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-elena": { n: "Brad „Bonnes fêtes!”", p: 10, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-mariana": { n: "Stea personalizată", p: 10, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-ioana": { n: "Glob cu fulgi", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-maria": { n: "Glob cu vâsc", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-aldi": { n: "Glob „Cea mai bună bunică!”", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-iza": { n: "Glob fulg", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-criss": { n: "Glob fulg geometric", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-lacramioara": { n: "Glob mare cu fundă", p: 15, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
+    "ornament-portret": { s: "portret", n: "Glob cu poza voastră", p: 30, f: [{ k: "img", l: "Fotografia pentru gravură", t: "i", req: 1 }, { k: "text", l: "Nume / mesaj (opțional)", t: "t" }] }
   };
   var cart = [], info = { name: "", phone: "", email: "", city: "", address: "" }, previews = {}, fileInputs = {};
   try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { cart = (s.cart || []).filter(function (l) { return P[l.id]; }); info = s.info || info; } } catch (e) {}
