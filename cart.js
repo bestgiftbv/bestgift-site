@@ -37,6 +37,40 @@
   function count() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
   function total() { return cart.reduce(function (a, l) { return a + l.qty * P[l.id].p; }, 0); }
 
+  var SUGGEST = [
+    "creion", "ornament-mariana", "pix", "ornament-isabela", "breloc", "ornament-ioana",
+    "glob", "ornament-elena", "martisor", "ornament-iza", "semn-de-carte", "ornament-aldi",
+    "pachet-glob-pix", "ornament-criss", "pachet-pix-breloc", "ornament-maria",
+    "ornament-lacramioara", "pachet-semn-magnet", "inima-mare", "ornament-portret", "tablou-a4"
+  ];
+  function pickSuggest() {
+    var have = {}, out = [];
+    cart.forEach(function (l) { have[l.id] = 1; });
+    SUGGEST.forEach(function (id) {
+      if (out.length < 3 && !have[id] && P[id]) out.push(id);
+    });
+    return out;
+  }
+  function renderSuggest() {
+    var box = ov.querySelector(".cart-suggest");
+    if (!box) return;
+    var ids = pickSuggest();
+    if (!ids.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = "<h3>Te-ar putea interesa și</h3><div class=\"cart-suggest-list\">" + ids.map(function (id) {
+      var p = P[id];
+      var card = document.getElementById(id);
+      var img = card && card.querySelector(".tile-media img");
+      var src = img ? img.getAttribute("src") : "";
+      var alt = (img && img.getAttribute("alt")) || p.n;
+      return '<article class="cart-suggest-card">' +
+        (src ? '<img src="' + esc(src) + '" alt="' + esc(alt) + '">' : "") +
+        '<div class="cart-suggest-copy"><strong>' + esc(p.n) + '</strong><span class="cart-suggest-price">' + p.p + " lei</span></div>" +
+        '<button type="button" class="btn btn-primary cart-suggest-add" data-add="' + esc(id) + '">Adaugă în coș</button>' +
+        "</article>";
+    }).join("") + "</div>";
+  }
+
   // UI
   var fab = document.createElement("button");
   fab.type = "button"; fab.className = "cart-fab"; fab.setAttribute("aria-label", "Deschide coșul");
@@ -52,6 +86,7 @@
     '<input type="hidden" name="Total" class="cart-total-field">' +
     '<header class="cart-head"><h2>Coșul tău</h2><button type="button" class="cart-close" aria-label="Închide">&times;</button></header>' +
     '<div class="cart-body"><div class="cart-lines"></div>' +
+    '<section class="cart-suggest" aria-label="Te-ar putea interesa și"></section>' +
     '<div class="cart-info"><h3>Datele tale</h3>' +
     '<input data-info="name" name="Nume" placeholder="Nume *" required autocomplete="name">' +
     '<input data-info="phone" name="Telefon" placeholder="Telefon *" type="tel" required autocomplete="tel">' +
@@ -60,7 +95,11 @@
     '<input data-info="address" name="Adresa" placeholder="Adresă (pentru curier)" autocomplete="street-address"></div>' +
     '<p class="cart-note">Livrare: predare personală în Brașov sau curier ~19 lei. Pozele alese se trimit împreună cu comanda.</p>' +
     '<details class="cart-fallback"><summary>Vezi rezumatul comenzii</summary><textarea name="Comanda" readonly rows="10"></textarea></details></div>' +
-    '<footer class="cart-foot"><p class="cart-total">Total: <strong>0 lei</strong></p><button type="submit" class="btn btn-primary cart-send">Trimite comanda</button></footer></form>';
+    '<footer class="cart-foot"><p class="cart-total">Total: <strong>0 lei</strong></p>' +
+    '<div class="cart-foot-actions">' +
+    '<button type="button" class="btn btn-secondary cart-continue">Continuă cumpărăturile</button>' +
+    '<button type="submit" class="btn btn-primary cart-send">Trimite comanda</button>' +
+    '</div></footer></form>';
   var toast = document.createElement("div"); toast.className = "cart-toast"; toast.setAttribute("role", "status");
   document.body.appendChild(fab); document.body.appendChild(ov); document.body.appendChild(toast);
   var linesEl = ov.querySelector(".cart-lines"), ta = ov.querySelector(".cart-fallback textarea");
@@ -78,6 +117,8 @@
     var l = cart.filter(function (x) { return x.id === id; })[0];
     if (l) l.qty++; else { l = { id: id, qty: 1, units: [] }; cart.push(l); }
     fixUnits(l); save(); render(); showToast(P[id].n + " a fost adăugat în coș");
+    var line = linesEl.querySelector('.cart-line:last-child');
+    if (line) line.scrollIntoView({ block: "nearest" });
   }
 
   function render() {
@@ -86,7 +127,13 @@
     ov.querySelector(".cart-total strong").textContent = total() + " lei";
     ov.querySelector(".cart-send").disabled = !cart.length;
     ov.querySelectorAll("[data-info]").forEach(function (i) { i.value = info[i.dataset.info] || ""; });
-    if (!cart.length) { linesEl.innerHTML = '<p class="cart-empty">Coșul este gol. Adaugă produse din catalog.</p>'; ta.value = ""; return; }
+    if (!cart.length) {
+      linesEl.innerHTML = '<p class="cart-empty">Coșul este gol. Adaugă produse din catalog.</p>';
+      ta.value = "";
+      ov.querySelector(".cart-total-field").value = "0 lei";
+      renderSuggest();
+      return;
+    }
     linesEl.innerHTML = cart.map(function (l, li) {
       var p = P[l.id];
       var units = l.units.map(function (u, ui) {
@@ -114,6 +161,7 @@
     });
     ta.value = summary();
     ov.querySelector(".cart-total-field").value = total() + " lei";
+    renderSuggest();
   }
 
   function summary() {
@@ -168,15 +216,32 @@
     var k = e.target.dataset.info; if (!k) return; info[k] = e.target.value; save(); ta.value = summary();
   });
 
-  function open() { render(); ov.hidden = false; document.body.style.overflow = "hidden"; }
+  function open() {
+    toast.classList.remove("show");
+    clearTimeout(tt);
+    render(); ov.hidden = false; document.body.style.overflow = "hidden";
+  }
   function close() { ov.hidden = true; document.body.style.overflow = ""; }
   fab.addEventListener("click", open);
   ov.querySelector(".cart-close").addEventListener("click", close);
   ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !ov.hidden) close(); });
+  ov.querySelector(".cart-suggest").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-add]"); if (!b) return;
+    e.preventDefault();
+    add(b.getAttribute("data-add"));
+  });
+  ov.querySelector(".cart-continue").addEventListener("click", function () {
+    close();
+    var t = document.getElementById("produse");
+    if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   var tt;
-  function showToast(m) { toast.textContent = m; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("show"); }, 4000); }
+  function showToast(m) {
+    if (!ov.hidden) return;
+    toast.textContent = m; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("show"); }, 4000);
+  }
 
   var form = ov.querySelector("form");
   form.addEventListener("submit", function (e) {
