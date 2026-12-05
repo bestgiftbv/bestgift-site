@@ -18,6 +18,7 @@
     "pachet-semn-magnet": { s: "magnet", n: "Pachet Semn de carte + magnet", p: 15, f: [{ k: "semn", l: "Text semn de carte", t: "t" }, { k: "mag", l: "Imagine magnet", t: "i", req: 1 }] },
     "pachet-glob-pix": { n: "Pachet Glob + pix", p: 12, f: [{ k: "glob", l: "Text glob", t: "t" }, { k: "pix", l: "Text pix", t: "t" }] },
     "pachet-pix-breloc": { n: "Pachet Pix + breloc", p: 12, f: [{ k: "pix", l: "Text pix", t: "t" }, { k: "f1", l: "Breloc fața 1", t: "t" }, { k: "f2", l: "Breloc fața 2", t: "t" }] },
+    "pix-bradut": { n: "Pix personalizat cu brăduț", p: 10, f: [{ k: "text", l: "Urare / nume", t: "t" }] },
     "ornament-isabela": { n: "Glob cu figurine", p: 12, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
     "ornament-elena": { n: "Brad „Bonnes fêtes!”", p: 10, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
     "ornament-mariana": { n: "Stea personalizată", p: 10, f: [{ k: "text", l: "Nume / mesaj", t: "t" }] },
@@ -38,7 +39,7 @@
   function total() { return cart.reduce(function (a, l) { return a + l.qty * P[l.id].p; }, 0); }
 
   var SUGGEST = [
-    "creion", "ornament-mariana", "pix", "ornament-isabela", "breloc", "ornament-ioana",
+    "pix-bradut", "creion", "ornament-mariana", "pix", "ornament-isabela", "breloc", "ornament-ioana",
     "glob", "ornament-elena", "martisor", "ornament-iza", "semn-de-carte", "ornament-aldi",
     "pachet-glob-pix", "ornament-criss", "pachet-pix-breloc", "ornament-maria",
     "ornament-lacramioara", "pachet-semn-magnet", "inima-mare", "ornament-portret", "tablou-a4"
